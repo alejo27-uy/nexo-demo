@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Nexo — Plataforma P2P de Microcréditos</title>
+<title>Nexo — Plataforma P2P de Crédito Personal</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;0,700;1,300&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -773,6 +773,63 @@
     .stats-row { padding: 40px; }
     .section { padding: 60px 40px; }
   }
+  /* ── TOAST + MODAL (fidelity layer) ── */
+  .toast-wrap {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(120px);
+    z-index: 9999; opacity: 0; transition: all .35s cubic-bezier(.2,.8,.2,1);
+    pointer-events: none;
+  }
+  .toast-wrap.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast {
+    background: var(--deep); color: #fff; padding: 14px 22px; border-radius: 12px;
+    box-shadow: var(--shadow); font-size: 0.9rem; font-weight: 500;
+    display: flex; align-items: center; gap: 12px; max-width: 90vw;
+  }
+  .toast .t-ico {
+    width: 26px; height: 26px; border-radius: 50%; background: var(--teal-light);
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 0.95rem;
+  }
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(15,25,35,0.55); backdrop-filter: blur(4px);
+    z-index: 9000; display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-overlay.show { display: flex; animation: fadeIn .2s ease both; }
+  @keyframes fadeIn { from {opacity:0} to {opacity:1} }
+  .modal {
+    background: #fff; border-radius: 18px; padding: 30px; width: 100%; max-width: 420px;
+    box-shadow: var(--shadow); animation: fadeSlideUp .3s ease both;
+  }
+  .modal h3 { font-family:'Fraunces',serif; font-size:1.4rem; color:var(--deep); margin-bottom:6px; }
+  .modal p.sub { color: var(--text-muted); font-size:0.88rem; margin-bottom:20px; }
+  .modal label { display:block; font-size:0.8rem; color:var(--text-muted); margin-bottom:6px; font-weight:500; }
+  .modal .quick-amts { display:flex; gap:8px; margin-bottom:18px; flex-wrap:wrap; }
+  .modal .quick-amt {
+    flex:1; min-width:80px; padding:10px; border:1.5px solid var(--border); border-radius:10px;
+    text-align:center; cursor:pointer; font-weight:600; font-size:0.85rem; color:var(--deep);
+    background:#fff; transition: all .15s;
+  }
+  .modal .quick-amt:hover, .modal .quick-amt.sel { border-color:var(--teal); background:rgba(26,122,110,0.08); color:var(--teal); }
+  .modal input {
+    width:100%; padding:12px 14px; border:1.5px solid var(--border); border-radius:10px;
+    font-family:'DM Sans',sans-serif; font-size:1rem; color:var(--deep); margin-bottom:20px;
+  }
+  .modal input:focus { outline:none; border-color:var(--teal); }
+  .modal-actions { display:flex; gap:10px; }
+  .modal-actions button { flex:1; padding:12px; border-radius:10px; font-weight:600; font-size:0.9rem; cursor:pointer; border:none; transition:all .15s; }
+  .modal-cancel { background:#f0ede8; color:var(--text-muted); }
+  .modal-cancel:hover { background:#e6e2db; }
+  .modal-confirm { background:var(--teal); color:#fff; }
+  .modal-confirm:hover { background:var(--teal-light); }
+  /* loan summary live box */
+  .loan-summary {
+    margin-top:16px; padding:16px 18px; background:var(--deep); border-radius:12px;
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+  }
+  .loan-summary .ls-item { color:#fff; }
+  .loan-summary .ls-label { font-size:0.7rem; text-transform:uppercase; letter-spacing:1px; color:rgba(255,255,255,0.5); }
+  .loan-summary .ls-val { font-family:'Fraunces',serif; font-size:1.15rem; font-weight:700; }
+  .timeline-step.justdone .t-circle { background:var(--teal); color:#fff; }
+
 </style>
 </head>
 <body>
@@ -804,8 +861,8 @@
         con quien lo necesita
       </h1>
       <p class="hero-subtitle">
-        Nexo elimina al banco como intermediario. Inversores obtienen tasas reales; 
-        tomadores acceden a crédito justo. El riesgo, atomizado entre cientos de personas.
+        Nexo conecta inversores y tomadores sin el spread del banco. El mismo cliente que
+        el banco ya atiende, con mejor precio y total transparencia. El riesgo, atomizado entre cientos de personas.
       </p>
       <div class="hero-cta">
         <button class="btn-primary" onclick="showView('investor')">Quiero invertir →</button>
@@ -816,14 +873,14 @@
     <div class="hero-visual">
       <div class="metric-cards">
         <div class="metric-card accent">
-          <div class="metric-value">8.4%</div>
-          <div class="metric-label">TNA promedio inversor</div>
-          <div class="metric-sublabel" style="color:rgba(255,255,255,0.4)">vs. ~3% plazo fijo</div>
+          <div class="metric-value">30–38%</div>
+          <div class="metric-label">TNA neta inversor</div>
+          <div class="metric-sublabel" style="color:rgba(255,255,255,0.4)">según perfil de cluster</div>
         </div>
         <div class="metric-card">
-          <div class="metric-value" style="color:var(--teal)">62%</div>
-          <div class="metric-label">Menor tasa que tarjeta de crédito</div>
-          <div class="metric-sublabel" style="color:var(--text-muted)">para tomadores calificados</div>
+          <div class="metric-value" style="color:var(--teal)">~48%</div>
+          <div class="metric-label">TNA tomador</div>
+          <div class="metric-sublabel" style="color:var(--text-muted)">vs. 90–140% tarjeta de crédito</div>
         </div>
         <div class="metric-card gold-card">
           <div class="metric-value">$0</div>
@@ -859,15 +916,15 @@
   <div class="stats-row">
     <div class="stat-item">
       <span class="stat-number">$47M</span>
-      <div class="stat-desc">prestados desde el lanzamiento</div>
+      <div class="stat-desc">volumen prestado (ilustrativo)</div>
     </div>
     <div class="stat-item">
-      <span class="stat-number">12,400</span>
-      <div class="stat-desc">personas financiadas</div>
+      <span class="stat-number">~10 pp</span>
+      <div class="stat-desc">spread efectivo Nexo vs. banco</div>
     </div>
     <div class="stat-item">
-      <span class="stat-number">1.8%</span>
-      <div class="stat-desc">mora neta acumulada</div>
+      <span class="stat-number">6–8%</span>
+      <div class="stat-desc">mora esperada del cluster (hipótesis)</div>
     </div>
   </div>
 
@@ -880,7 +937,7 @@
       <div class="step-card" data-step="01">
         <div class="step-icon">📋</div>
         <h3>Calificación crediticia</h3>
-        <p>El tomador carga sus documentos: recibos de sueldo, resúmenes de tarjeta, servicios. Nosis + banco central + nuestro algoritmo asignan un score personalizado.</p>
+        <p>El tomador —ya bancarizado— aporta su información voluntariamente: recibos, resúmenes bancarios y de tarjeta, servicios. Un scoring multivariable la combina para asignar un score más fino que el del banco.</p>
       </div>
       <div class="step-card" data-step="02">
         <div class="step-icon">⚡</div>
@@ -889,8 +946,8 @@
       </div>
       <div class="step-card" data-step="03">
         <div class="step-icon">🔗</div>
-        <h3>Trazabilidad blockchain</h3>
-        <p>Cada contrato, cuota y evento queda registrado en una blockchain permisionada. Los smart contracts distribuyen los pagos automáticamente.</p>
+        <h3>Custodia y trazabilidad</h3>
+        <p>Los fondos se custodian en un fideicomiso regulado (BCRA Com. A 7406). Cada contrato y cuota queda registrado en una blockchain permisionada que opera como libro mayor transparente.</p>
       </div>
     </div>
   </section>
@@ -903,21 +960,21 @@
         <h2>Soy inversor 📈</h2>
         <p>Diversificá tu cartera con instrumentos de crédito real. Rendimientos superiores al mercado con riesgo atomizado entre cientos de préstamos.</p>
         <div class="who-highlights">
-          <div class="highlight-item"><div class="highlight-dot"></div>TNA promedio: 6–10% anual</div>
+          <div class="highlight-item"><div class="highlight-dot"></div>TNA neta: 30–38% anual según perfil</div>
           <div class="highlight-item"><div class="highlight-dot"></div>Podés elegir tu perfil de riesgo</div>
-          <div class="highlight-item"><div class="highlight-dot"></div>Tus fondos en custodia hasta el cierre</div>
+          <div class="highlight-item"><div class="highlight-dot"></div>Fondos en fideicomiso regulado hasta el cierre</div>
           <div class="highlight-item"><div class="highlight-dot"></div>Inversiones corporativas próximamente</div>
         </div>
         <button class="btn-who" onclick="showView('investor')">Acceder al dashboard →</button>
       </div>
       <div class="who-card borrower" onclick="showView('borrower')">
         <h2>Necesito un préstamo 💼</h2>
-        <p>Accedé a crédito a tasas justas sin pasar por la burocracia bancaria. Cuanto más documentación aportés, mejor será tu score.</p>
+        <p>Si ya sos sujeto de crédito, accedé a tasas más justas y transparentes que las de tu tarjeta o tu banco. Cuanta más información aportés, mejor tu score.</p>
         <div class="who-highlights">
           <div class="highlight-dot" style="background:var(--teal)"></div>
-          <div class="highlight-item"><div class="highlight-dot"></div>Tasas 40–60% menores que tarjetas</div>
+          <div class="highlight-item"><div class="highlight-dot"></div>Mucho más barato que financiarte con tarjeta</div>
           <div class="highlight-item"><div class="highlight-dot"></div>Cuotas fijas y previsibles</div>
-          <div class="highlight-item"><div class="highlight-dot"></div>Scoring alternativo: aceptamos informales</div>
+          <div class="highlight-item"><div class="highlight-dot"></div>Scoring multivariable: mejor precio que tu banco</div>
           <div class="highlight-item"><div class="highlight-dot"></div>Educación financiera incluida</div>
         </div>
         <button class="btn-who" onclick="showView('borrower')">Ver mi portal →</button>
@@ -927,7 +984,7 @@
 
   <footer>
     <div class="logo">Nexo.</div>
-    <div>Plataforma P2P de microcréditos · Prototipo académico · IAE Business School 2025</div>
+    <div>Plataforma P2P de crédito personal · Prototipo académico · IAE Business School 2025</div>
     <div>Köhler · Baigorri · Reguera · Scandroglio</div>
   </footer>
 </div>
@@ -975,20 +1032,20 @@
           <div class="page-title">Buenos días, Martín 👋</div>
           <div class="page-subtitle">Resumen al 18 de junio de 2025</div>
         </div>
-        <button class="btn-primary" style="font-size:0.875rem;padding:10px 22px;">+ Depositar fondos</button>
+        <button class="btn-primary" style="font-size:0.875rem;padding:10px 22px;" onclick="openDeposit()">+ Depositar fondos</button>
       </div>
 
       <!-- KPIs -->
       <div class="kpi-row">
         <div class="kpi-card highlight-kpi">
           <div class="kpi-label">Capital invertido</div>
-          <div class="kpi-value">$2.840.000</div>
+          <div class="kpi-value" id="kpiCapital">$2.840.000</div>
           <div class="kpi-change up">↑ $320.000 este mes</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Rendimiento acumulado</div>
           <div class="kpi-value">$184.200</div>
-          <div class="kpi-change up">↑ 7.3% TNA efectiva</div>
+          <div class="kpi-change up">↑ 33,1% TNA neta efectiva</div>
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Clusters activos</div>
@@ -997,8 +1054,8 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-label">Mora en cartera</div>
-          <div class="kpi-value">0.8%</div>
-          <div class="kpi-change up">↓ por debajo del promedio</div>
+          <div class="kpi-value">6,4%</div>
+          <div class="kpi-change up">dentro del rango esperado (6–8%)</div>
         </div>
       </div>
 
@@ -1097,7 +1154,7 @@
               <td><div class="cluster-name">Cluster Verde #247</div><div class="cluster-sub">32 préstamos · $3.200 c/u</div></td>
               <td><span class="risk-badge risk-low">Verde</span></td>
               <td><strong>$102.400</strong></td>
-              <td style="color:var(--teal);font-weight:600;">6.8%</td>
+              <td style="color:var(--teal);font-weight:600;">31,2%</td>
               <td><div style="font-size:0.8rem;color:var(--deep)">78%</div><div class="progress-mini"><div class="progress-fill fill-teal" style="width:78%"></div></div></td>
               <td style="color:var(--text-muted);font-size:0.82rem;">12 meses</td>
             </tr>
@@ -1105,7 +1162,7 @@
               <td><div class="cluster-name">Cluster Amarillo #189</div><div class="cluster-sub">28 préstamos · $3.500 c/u</div></td>
               <td><span class="risk-badge risk-med">Amarillo</span></td>
               <td><strong>$98.000</strong></td>
-              <td style="color:#a07a18;font-weight:600;">8.5%</td>
+              <td style="color:#a07a18;font-weight:600;">34,8%</td>
               <td><div style="font-size:0.8rem;color:var(--deep)">55%</div><div class="progress-mini"><div class="progress-fill fill-gold" style="width:55%"></div></div></td>
               <td style="color:var(--text-muted);font-size:0.82rem;">18 meses</td>
             </tr>
@@ -1113,7 +1170,7 @@
               <td><div class="cluster-name">Cluster Verde #263</div><div class="cluster-sub">40 préstamos · $2.500 c/u</div></td>
               <td><span class="risk-badge risk-low">Verde</span></td>
               <td><strong>$100.000</strong></td>
-              <td style="color:var(--teal);font-weight:600;">6.4%</td>
+              <td style="color:var(--teal);font-weight:600;">30,6%</td>
               <td><div style="font-size:0.8rem;color:var(--deep)">90%</div><div class="progress-mini"><div class="progress-fill fill-teal" style="width:90%"></div></div></td>
               <td style="color:var(--text-muted);font-size:0.82rem;">12 meses</td>
             </tr>
@@ -1121,7 +1178,7 @@
               <td><div class="cluster-name">Cluster Naranja #95</div><div class="cluster-sub">20 préstamos · $5.000 c/u</div></td>
               <td><span class="risk-badge risk-high">Naranja</span></td>
               <td><strong>$100.000</strong></td>
-              <td style="color:var(--danger);font-weight:600;">10.2%</td>
+              <td style="color:var(--danger);font-weight:600;">37,9%</td>
               <td><div style="font-size:0.8rem;color:var(--deep)">45%</div><div class="progress-mini"><div class="progress-fill fill-danger" style="width:45%"></div></div></td>
               <td style="color:var(--text-muted);font-size:0.82rem;">24 meses</td>
             </tr>
@@ -1175,12 +1232,12 @@
             <div style="font-size:1.8rem;margin-bottom:12px;">🚀</div>
             <h3>Hay 3 clusters a punto de cerrar</h3>
             <p>Ingresá antes de que se completen para asegurar tu lugar en Verde #270.</p>
-            <button class="btn-invest">Invertir ahora</button>
+            <button class="btn-invest" onclick="investNow()">Invertir ahora</button>
           </div>
           <div style="background:rgba(26,165,148,0.08);border:1.5px solid rgba(26,122,110,0.2);border-radius:14px;padding:20px;margin-top:14px;text-align:center;">
             <div style="font-size:0.75rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;">Fondo transitorio</div>
-            <div style="font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700;color:var(--teal);">$640.000</div>
-            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">En FCI hasta asignación</div>
+            <div style="font-family:'Fraunces',serif;font-size:1.5rem;font-weight:700;color:var(--teal);" id="fondoTransitorio">$640.000</div>
+            <div style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;">En FCI money market hasta asignación</div>
           </div>
         </div>
       </div>
@@ -1242,11 +1299,11 @@
             <div class="t-circle">✓</div>
             <div class="t-label">Scoring</div>
           </div>
-          <div class="timeline-step current">
+          <div class="timeline-step current" id="tlStep4">
             <div class="t-circle">4</div>
             <div class="t-label">Elegir cluster</div>
           </div>
-          <div class="timeline-step">
+          <div class="timeline-step" id="tlStep5">
             <div class="t-circle">5</div>
             <div class="t-label">Cierre</div>
           </div>
@@ -1290,21 +1347,27 @@
           <span style="font-size:0.78rem;color:var(--text-muted)">Límite aprobado: $250.000</span>
         </div>
         <div class="loan-cards">
-          <div class="loan-option" onclick="selectLoan(this)">
+          <div class="loan-option" onclick="selectLoan(this)" data-monto="80.000" data-cuotas="12" data-cuota="8.442" data-tna="46" data-total="101.304">
             <div class="loan-amount">$80.000</div>
-            <div class="loan-detail">12 cuotas de $7.600</div>
-            <div class="loan-rate">TNA 6.4% · Perfil Verde</div>
+            <div class="loan-detail">12 cuotas de $8.442</div>
+            <div class="loan-rate">TNA 46% · Perfil Verde</div>
           </div>
-          <div class="loan-option selected" onclick="selectLoan(this)">
+          <div class="loan-option selected" onclick="selectLoan(this)" data-monto="150.000" data-cuotas="18" data-cuota="11.849" data-tna="48" data-total="213.282">
             <div class="loan-amount">$150.000</div>
-            <div class="loan-detail">18 cuotas de $9.800</div>
-            <div class="loan-rate">TNA 6.8% · Perfil Verde</div>
+            <div class="loan-detail">18 cuotas de $11.849</div>
+            <div class="loan-rate">TNA 48% · Perfil Verde</div>
           </div>
-          <div class="loan-option" onclick="selectLoan(this)">
+          <div class="loan-option" onclick="selectLoan(this)" data-monto="250.000" data-cuotas="24" data-cuota="16.678" data-tna="50" data-total="400.272">
             <div class="loan-amount">$250.000</div>
-            <div class="loan-detail">24 cuotas de $13.400</div>
-            <div class="loan-rate">TNA 7.2% · Perfil Verde</div>
+            <div class="loan-detail">24 cuotas de $16.678</div>
+            <div class="loan-rate">TNA 50% · Perfil Verde</div>
           </div>
+        </div>
+        <div class="loan-summary" id="loanSummary">
+          <div class="ls-item"><div class="ls-label">Monto</div><div class="ls-val" id="lsMonto">$150.000</div></div>
+          <div class="ls-item"><div class="ls-label">Cuota mensual</div><div class="ls-val" id="lsCuota">$11.849</div></div>
+          <div class="ls-item"><div class="ls-label">Plazo</div><div class="ls-val" id="lsPlazo">18 meses</div></div>
+          <div class="ls-item"><div class="ls-label">Total a devolver</div><div class="ls-val" id="lsTotal" style="color:var(--gold-light)">$213.282</div></div>
         </div>
         <div style="margin-top:16px;padding:16px;background:#f8f6f2;border-radius:10px;font-size:0.83rem;color:var(--text-muted);">
           💡 <strong style="color:var(--deep)">Comparación:</strong> El mismo monto de $150.000 en una tarjeta de crédito a 18 cuotas implicaría una TNA estimada de entre 90% y 140%.
@@ -1369,7 +1432,7 @@
               <div class="cluster-bar"><div class="cluster-bar-fill" style="background:var(--teal);width:78%"></div></div>
             </div>
             <div>
-              <div class="cluster-tna">6.8%</div>
+              <div class="cluster-tna">48%</div>
               <div class="cluster-tna-label">TNA anual</div>
             </div>
           </div>
@@ -1384,20 +1447,20 @@
               <div class="cluster-bar"><div class="cluster-bar-fill" style="background:var(--gold);width:55%"></div></div>
             </div>
             <div>
-              <div class="cluster-tna" style="color:#a07a18;">8.5%</div>
+              <div class="cluster-tna" style="color:#a07a18;">52%</div>
               <div class="cluster-tna-label">TNA anual</div>
             </div>
           </div>
         </div>
-        <button class="btn-primary" style="margin-top:20px;width:100%;font-size:0.9rem;padding:13px;">Unirme al Cluster Verde #270 →</button>
+        <button class="btn-primary" id="btnJoinCluster" style="margin-top:20px;width:100%;font-size:0.9rem;padding:13px;" onclick="joinCluster()">Unirme al Cluster Verde #270 →</button>
       </div>
 
       <!-- Blockchain note -->
       <div class="blockchain-note">
         <div class="chain-icon">⛓️</div>
         <div class="chain-text">
-          <h4>Tu contrato, en blockchain</h4>
-          <p>Cada cuota, evento y acuerdo queda registrado en una blockchain permisionada. Los pagos se distribuyen automáticamente vía smart contract.</p>
+          <h4>Tu contrato, registrado y custodiado</h4>
+          <p>Tus fondos se custodian en un fideicomiso regulado. Cada cuota y evento queda registrado en una blockchain permisionada que opera como libro mayor transparente y verificable.</p>
         </div>
         <div class="chain-badge">Tecnología Blockchain</div>
       </div>
@@ -1405,7 +1468,29 @@
   </div>
 </div>
 
+<!-- Toast + Modal (fidelity layer) -->
+<div class="toast-wrap" id="toastWrap"><div class="toast"><div class="t-ico" id="toastIco">✓</div><span id="toastMsg"></span></div></div>
+
+<div class="modal-overlay" id="depositModal">
+  <div class="modal">
+    <h3>Depositar fondos</h3>
+    <p class="sub">El capital ocioso se coloca en un FCI money market (T+0) hasta su asignación a un cluster.</p>
+    <label>Monto a depositar</label>
+    <div class="quick-amts">
+      <div class="quick-amt" onclick="setDeposit(this,100000)">$100.000</div>
+      <div class="quick-amt sel" onclick="setDeposit(this,250000)">$250.000</div>
+      <div class="quick-amt" onclick="setDeposit(this,500000)">$500.000</div>
+    </div>
+    <input type="text" id="depositInput" value="$250.000" inputmode="numeric">
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeDeposit()">Cancelar</button>
+      <button class="modal-confirm" onclick="confirmDeposit()">Confirmar depósito</button>
+    </div>
+  </div>
+</div>
+
 <script>
+  // ── view navigation ──
   function showView(view) {
     document.querySelectorAll('.view').forEach(v => {
       v.classList.remove('active');
@@ -1417,12 +1502,82 @@
     window.scrollTo(0, 0);
   }
 
+  // ── toast ──
+  let toastTimer;
+  function toast(msg, ico) {
+    document.getElementById('toastMsg').textContent = msg;
+    document.getElementById('toastIco').textContent = ico || '✓';
+    const w = document.getElementById('toastWrap');
+    w.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => w.classList.remove('show'), 3200);
+  }
+
+  // ── number helpers ──
+  function fmt(n) { return '$' + Math.round(n).toLocaleString('es-AR'); }
+  function parseMoney(s) { return parseInt((s||'').replace(/[^0-9]/g,''), 10) || 0; }
+
+  // ── borrower: live loan summary ──
   function selectLoan(card) {
     document.querySelectorAll('.loan-option').forEach(c => c.classList.remove('selected'));
-    if (!card.classList.contains('loan-coming-soon')) {
-      card.classList.add('selected');
-    }
+    if (card.classList.contains('loan-coming-soon')) return;
+    card.classList.add('selected');
+    const d = card.dataset;
+    document.getElementById('lsMonto').textContent = '$' + d.monto;
+    document.getElementById('lsCuota').textContent = '$' + d.cuota;
+    document.getElementById('lsPlazo').textContent = d.cuotas + ' meses';
+    document.getElementById('lsTotal').textContent = '$' + d.total;
   }
+
+  // ── borrower: join cluster advances timeline ──
+  let joined = false;
+  function joinCluster() {
+    if (joined) { toast('Ya estás adherida al Cluster Verde #270', 'ℹ'); return; }
+    joined = true;
+    const s4 = document.getElementById('tlStep4');
+    s4.classList.remove('current'); s4.classList.add('done');
+    s4.querySelector('.t-circle').textContent = '✓';
+    const s5 = document.getElementById('tlStep5');
+    s5.classList.add('current'); s5.classList.add('justdone');
+    const btn = document.getElementById('btnJoinCluster');
+    btn.textContent = '✓ Adherida al Cluster Verde #270';
+    btn.style.background = 'var(--deep)';
+    toast('Te uniste al Cluster Verde #270. Fondos en fideicomiso hasta el cierre.', '🌿');
+  }
+
+  // ── investor: deposit modal ──
+  function openDeposit() { document.getElementById('depositModal').classList.add('show'); }
+  function closeDeposit() { document.getElementById('depositModal').classList.remove('show'); }
+  function setDeposit(el, amt) {
+    document.querySelectorAll('.quick-amt').forEach(q => q.classList.remove('sel'));
+    el.classList.add('sel');
+    document.getElementById('depositInput').value = fmt(amt);
+  }
+  function confirmDeposit() {
+    const amt = parseMoney(document.getElementById('depositInput').value);
+    if (amt <= 0) { toast('Ingresá un monto válido', '⚠'); return; }
+    const cap = document.getElementById('kpiCapital');
+    const fondo = document.getElementById('fondoTransitorio');
+    cap.textContent = fmt(parseMoney(cap.textContent) + amt);
+    fondo.textContent = fmt(parseMoney(fondo.textContent) + amt);
+    closeDeposit();
+    toast('Depósito de ' + fmt(amt) + ' acreditado en FCI money market (T+0).', '💰');
+  }
+
+  // ── investor: invest now ──
+  function investNow() {
+    const fondo = document.getElementById('fondoTransitorio');
+    const disponible = parseMoney(fondo.textContent);
+    if (disponible < 100000) { toast('Fondo transitorio insuficiente. Depositá fondos primero.', 'ℹ'); return; }
+    const asignado = 100000;
+    fondo.textContent = fmt(disponible - asignado);
+    toast('Asignaste ' + fmt(asignado) + ' al Cluster Verde #270.', '🚀');
+  }
+
+  // close modal on overlay click
+  document.getElementById('depositModal').addEventListener('click', function(e){
+    if (e.target === this) closeDeposit();
+  });
 
   // Init
   showView('landing');
